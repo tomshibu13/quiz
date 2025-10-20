@@ -1,76 +1,79 @@
 <?php
 session_start();
-require_once "db_config.php";
+require_once "db_config.php"; 
 
 header("Content-Type: application/json; charset=UTF-8");
 
-$user_id = $_SESSION['user_id'] ?? 0;
-$exam_id = intval($_GET['exam_id'] ?? 0);
-
-// Check if user is logged in
-if ($user_id <= 0) {
+// 1. Authenticate the user and validate the input
+if (!isset($_SESSION['user_id'])) {
     http_response_code(401);
-    echo json_encode(["status" => "error", "message" => "Unauthorized"]);
+    echo json_encode(["status" => "error", "message" => "Unauthorized: Please log in."]);
     exit;
 }
 
-// Check if exam_id is provided
-if ($exam_id <= 0) {
-    echo json_encode(["status" => "error", "message" => "exam_id required"]);
+$exam_id = filter_input(INPUT_GET, 'exam_id', FILTER_VALIDATE_INT);
+if (!$exam_id) {
+    http_response_code(400);
+    echo json_encode(["status" => "error", "message" => "Invalid or missing Exam ID."]);
     exit;
 }
 
 try {
-    // Check if the user is authorized to take this exam
-    $stmt = $conn->prepare("
-        SELECT ue.user_id FROM user_events ue
-        JOIN exams e ON ue.event_id = e.event_id
-        WHERE ue.user_id = ? AND e.id = ?
-    ");
-    $stmt->bind_param("ii", $user_id, $exam_id);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    if ($result->num_rows === 0) {
-        http_response_code(403);
-        echo json_encode(["status" => "error", "message" => "Forbidden: You are not authorized to view this exam."]);
-        exit;
-    }
-    $stmt->close();
-
-    // Fetch the questions for the exam
-    $questions = [];
-    $stmt = $conn->prepare("SELECT * FROM questions WHERE exam_id = ? ORDER BY created_at ASC");
+    // 2. Fetch all questions for the given exam ID
+    $stmt = $conn->prepare("SELECT id, question_text, q_type, media_url FROM questions WHERE exam_id = ?");
     $stmt->bind_param("i", $exam_id);
     $stmt->execute();
-    $result = $stmt->get_result();
+    $questions_result = $stmt->get_result();
 
-    while ($q = $result->fetch_assoc()) {
-        $q_type = $q['q_type'];
+    $questions_map = [];
+    $question_ids = [];
 
-        if (in_array($q_type, ['mcq', 'audio', 'video', 'image'])) {
-            $optStmt = $conn->prepare("SELECT option_index, option_text FROM question_options WHERE question_id = ? ORDER BY option_index");
-            $optStmt->bind_param("i", $q['id']);
-            $optStmt->execute();
-            $options = $optStmt->get_result()->fetch_all(MYSQLI_ASSOC);
-            $q['options'] = $options;
-            $optStmt->close();
-        } elseif ($q_type === 'truefalse') {
-            $q['options'] = [
-                ['option_index' => 1, 'option_text' => 'True'],
-                ['option_index' => 0, 'option_text' => 'False']
-            ];
-        } else {
-            $q['options'] = [];
-        }
-        $questions[] = $q;
+    while ($row = $questions_result->fetch_assoc()) {
+        $row['options'] = []; // Initialize an empty options array
+        $questions_map[$row['id']] = $row;
+        $question_ids[] = $row['id'];
     }
-    
     $stmt->close();
-    echo json_encode(["status" => "success", "questions" => $questions]);
+
+    // 3. If questions were found, fetch all their options in one go
+    if (!empty($question_ids)) {
+        $placeholders = implode(',', array_fill(0, count($question_ids), '?'));
+        $types = str_repeat('i', count($question_ids));
+
+        $opt_stmt = $conn->prepare("
+            SELECT question_id, option_index, option_text, option_image_url 
+            FROM question_options 
+            WHERE question_id IN ($placeholders) 
+            ORDER BY option_index ASC
+        ");
+        $opt_stmt->bind_param($types, ...$question_ids);
+        $opt_stmt->execute();
+        $options_result = $opt_stmt->get_result();
+
+        while ($opt_row = $options_result->fetch_assoc()) {
+            $questions_map[$opt_row['question_id']]['options'][] = $opt_row;
+        }
+        $opt_stmt->close();
+    }
+
+    // 4. Manually add options for 'truefalse' questions
+    foreach ($questions_map as &$question) {
+        if ($question['q_type'] === 'truefalse') {
+            $question['options'] = [
+                ["option_index" => 1, "option_text" => "True", "option_image_url" => null],
+                ["option_index" => 0, "option_text" => "False", "option_image_url" => null]
+            ];
+        }
+    }
+    unset($question);
+
+    // 5. THIS IS THE KEY: array_values() ensures the output is always an array `[...]`
+    // even if there's only one question.
+    echo json_encode(["status" => "success", "questions" => array_values($questions_map)]);
 
 } catch (Exception $e) {
     http_response_code(500);
-    echo json_encode(["status" => "error", "message" => "Database error: " . $e->getMessage()]);
+    echo json_encode(["status" => "error", "message" => "A server error occurred: " . $e->getMessage()]);
 }
 
 $conn->close();

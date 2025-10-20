@@ -51,7 +51,7 @@ try {
         $examTitle = $exam['title'];
 
         $scoresStmt = $conn->prepare("
-            SELECT u.name, ur.score
+            SELECT u.name, u.school, u.class, u.mobile_number, ur.score
             FROM user_results ur
             JOIN users u ON ur.user_id = u.id
             WHERE ur.exam_id = ?

@@ -14,7 +14,6 @@ if (!isset($_SESSION['user_id'])) {
     <title>Student Dashboard</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* General styles from admin dashboard for consistency */
         * {
             margin: 0;
             padding: 0;
@@ -32,85 +31,89 @@ if (!isset($_SESSION['user_id'])) {
         .header {
             background: linear-gradient(135deg, #4a6cf7, #667eea);
             color: white;
-            padding: 20px;
+            padding: 1rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 0.25rem 1.25rem rgba(0, 0, 0, 0.1);
         }
         
         .header h1 {
-            font-size: 28px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            font-size: clamp(1.5rem, 4vw, 1.75rem);
+            text-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.2);
         }
         
         .logout-btn {
             background: white;
             color: #4a6cf7;
             border: none;
-            padding: 12px 25px;
-            border-radius: 30px;
+            padding: 0.75rem 1.5rem;
+            border-radius: 1.875rem;
             cursor: pointer;
             font-weight: 600;
+            font-size: clamp(0.9rem, 2vw, 1rem);
             transition: all 0.3s;
         }
         
         .logout-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(74,108,247,0.3);
+            box-shadow: 0 0.3125rem 0.9375rem rgba(74,108,247,0.3);
         }
         
         .main-content {
             flex: 1;
-            padding: 40px;
+            padding: 2rem 5%;
             background: white;
         }
         
         h2 {
-            margin-bottom: 30px;
+            margin-bottom: 1.5rem;
             color: #4a6cf7;
-            font-size: 32px;
+            font-size: clamp(1.5rem, 3.5vw, 2rem);
             position: relative;
         }
         
         h2::after {
             content: '';
             position: absolute;
-            bottom: -10px;
+            bottom: -0.625rem;
             left: 0;
-            width: 50px;
-            height: 3px;
+            width: 3.125rem;
+            height: 0.1875rem;
             background: #4a6cf7;
         }
         
         #join-event-form {
             background: #f8f9ff;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 40px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            padding: 1.25rem;
+            border-radius: 0.625rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 0.3125rem 1.25rem rgba(0,0,0,0.05);
             display: flex;
-            gap: 15px;
+            flex-direction: row;
+            gap: 0.9375rem;
             align-items: center;
         }
 
         #join-event-form input {
             flex-grow: 1;
-            padding: 12px;
+            padding: 0.75rem;
             border: 1px solid #dee2e6;
-            border-radius: 8px;
-            font-size: 14px;
+            border-radius: 0.5rem;
+            font-size: clamp(0.9rem, 2vw, 1rem);
         }
 
         #join-event-form button {
             background: #28a745;
             color: white;
             border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.5rem;
             cursor: pointer;
             font-weight: 600;
+            font-size: clamp(0.9rem, 2vw, 1rem);
             transition: all 0.3s;
+            min-width: 100px;
         }
 
         #join-event-form button:hover {
@@ -121,15 +124,16 @@ if (!isset($_SESSION['user_id'])) {
         table {
             width: 100%;
             border-collapse: separate;
-            border-spacing: 0 10px;
-            margin-bottom: 30px;
+            border-spacing: 0 0.625rem;
+            margin-bottom: 1.875rem;
         }
         
         th, td {
-            padding: 15px;
+            padding: 0.9375rem;
             text-align: left;
             background: white;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 0.125rem 0.625rem rgba(0,0,0,0.05);
+            font-size: clamp(0.85rem, 2vw, 0.95rem);
         }
         
         th {
@@ -145,33 +149,103 @@ if (!isset($_SESSION['user_id'])) {
         
         td:first-child {
             border-left: 1px solid #e9ecef;
-            border-radius: 10px 0 0 10px;
+            border-radius: 0.625rem 0 0 0.625rem;
         }
         
         td:last-child {
             border-right: 1px solid #e9ecef;
-            border-radius: 0 10px 10px 0;
+            border-radius: 0 0.625rem 0.625rem 0;
         }
 
         .exam-btn {
             background: #4a6cf7;
             color: white;
             border: none;
-            padding: 10px 16px;
-            border-radius: 5px;
+            padding: 0.625rem 1rem;
+            border-radius: 0.3125rem;
             cursor: pointer;
-            font-size: 14px;
+            font-size: clamp(0.85rem, 2vw, 0.9rem);
             transition: all 0.3s;
+            width: 100%;
+            text-align: center;
         }
-        .exam-btn:hover {
+        .exam-btn:hover:not(:disabled) {
             background: #3955d1;
             transform: translateY(-2px);
+        }
+
+        .exam-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+        /* Media Queries for Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1.5rem 3%;
+            }
+
+            .header {
+                padding: 0.75rem;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .header h1 {
+                font-size: clamp(1.2rem, 3.5vw, 1.5rem);
+            }
+
+            .logout-btn {
+                width: 100%;
+                padding: 0.625rem;
+            }
+
+            #join-event-form {
+                flex-direction: column;
+                padding: 1rem;
+            }
+
+            #join-event-form input,
+            #join-event-form button {
+                width: 100%;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            th, td {
+                min-width: 120px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h2 {
+                font-size: clamp(1.2rem, 3vw, 1.5rem);
+            }
+
+            th, td {
+                font-size: clamp(0.75rem, 2.5vw, 0.85rem);
+                padding: 0.625rem;
+            }
+
+            .exam-btn {
+                font-size: clamp(0.75rem, 2.5vw, 0.85rem);
+                padding: 0.5rem;
+            }
+
+            #join-event-form input,
+            #join-event-form button {
+                font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+            }
         }
     </style>
 </head>
 <body>
     <header class="header">
-        <h1>NEW FOLDER 5</h1>
+        <h1>KCSL</h1>
         <button class="logout-btn" onclick="window.location.href='logout.php';">Logout</button>
     </header>
     
@@ -187,13 +261,14 @@ if (!isset($_SESSION['user_id'])) {
             <thead>
                 <tr>
                     <th>Exam Title</th>
+                    <th>Action</th>
                     <th>Date</th>
                     <th>Time</th>
-                    <th>Score</th> <th>Actions</th>
+                    <th>Score</th>
                 </tr>
             </thead>
             <tbody>
-                </tbody>
+            </tbody>
         </table>
     </main>
 
@@ -228,7 +303,7 @@ if (!isset($_SESSION['user_id'])) {
 
     async function loadExams() {
         const tb = document.querySelector('#exams-table tbody');
-        tb.innerHTML = '<tr><td colspan="5" style="text-align:center;">Loading exams...</td></tr>'; // colspan is 5 now
+        tb.innerHTML = '<tr><td colspan="5" style="text-align:center;">Loading exams...</td></tr>';
         
         try {
             const res = await fetch('list_user_exams.php');
@@ -239,12 +314,12 @@ if (!isset($_SESSION['user_id'])) {
                 data.exams.forEach(exam => {
                     const tr = document.createElement('tr');
                     let actionButton = '';
-                    let scoreDisplay = 'N/A'; // Default score display
+                    let scoreDisplay = 'N/A';
                     const now = new Date();
                     const examDateTime = new Date(`${exam.exam_date}T${exam.start_time}`);
                     const endDateTime = new Date(`${exam.exam_date}T${exam.end_time}`);
 
-                    if (exam.score !== null) { // Check if a score exists
+                    if (exam.score !== null) {
                         scoreDisplay = exam.score;
                         actionButton = '<button class="exam-btn" disabled>Submitted</button>';
                     } else if (now < examDateTime) {
@@ -257,10 +332,10 @@ if (!isset($_SESSION['user_id'])) {
 
                     tr.innerHTML = `
                         <td>${exam.title} (${exam.event_name})</td>
+                        <td>${actionButton}</td>
                         <td>${exam.exam_date}</td>
                         <td>${exam.start_time.substring(0, 5)} - ${exam.end_time.substring(0, 5)}</td>
                         <td>${scoreDisplay}</td>
-                        <td>${actionButton}</td>
                     `;
                     tb.appendChild(tr);
                 });

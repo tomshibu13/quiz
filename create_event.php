@@ -10,7 +10,7 @@ $section = trim($input['section'] ?? '');
 $class_from = intval($input['class_from'] ?? 0);
 $class_to = intval($input['class_to'] ?? 0);
 
-if ($name==='' || $start_date==='' || $end_date==='' || !in_array($section,['lp','up','hs'])) {
+if ($name==='' || $start_date==='' || $end_date==='' || !in_array($section,['up','hs','hss'])) {
     echo json_encode(["status"=>"error","message"=>"Invalid input"]);
     exit;
 }

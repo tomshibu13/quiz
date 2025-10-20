@@ -23,6 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $section  = trim($_POST['section'] ?? "");
     $class    = trim($_POST['class'] ?? "");
     $email    = trim($_POST['email'] ?? "");
+    $mobile   = trim($_POST['mobile_number'] ?? "");
     $password = $_POST['password'] ?? "";
     $confirm  = $_POST['confirmPassword'] ?? "";
 
@@ -64,8 +65,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
     // Insert user securely with prepared statement
-    $stmt = $conn->prepare("INSERT INTO users (name, school, section, class, email, password) VALUES (?, ?, ?, ?, ?, ?)");
-    $stmt->bind_param("ssssss", $name, $school, $section, $class, $email, $hashedPassword);
+    $stmt = $conn->prepare("INSERT INTO users (name, school, section, class, email, mobile_number, password) VALUES (?, ?, ?, ?, ?, ?, ?)");
+    $stmt->bind_param("sssssss", $name, $school, $section, $class, $email, $mobile, $hashedPassword);
 
     if ($stmt->execute()) {
         echo json_encode(["status" => "success", "message" => "Registration successful"]);
@@ -78,4 +79,5 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 $conn->close();
+
 ?>

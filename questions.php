@@ -14,609 +14,327 @@ if (!isset($_SESSION['admin_id'])) {
     <title>Admin Dashboard - Manage Questions</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* (CSS code as previously provided) */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        :root {
+            --primary-color: #4a6cf7;
+            --secondary-color: #667eea;
+            --background-color: #f5f7ff;
+            --card-background: #ffffff;
+            --text-color: #495057;
+            --border-color: #e9ecef;
+            --shadow-light: rgba(0, 0, 0, 0.05);
         }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--background-color); min-height: 100vh; display: flex; flex-direction: column; }
+        .header { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .logout-btn { background: white; color: var(--primary-color); border: none; padding: 12px 25px; border-radius: 30px; cursor: pointer; font-weight: 600; }
+        .dashboard { display: flex; flex: 1; }
+        .sidebar { width: 250px; background: var(--card-background); border-right: 1px solid var(--border-color); padding: 30px 20px; }
+        .sidebar ul { list-style: none; } .sidebar li { margin-bottom: 15px; }
+        .sidebar a { text-decoration: none; color: var(--text-color); display: flex; align-items: center; gap: 10px; padding: 12px 15px; border-radius: 10px; transition: all 0.3s; }
+        .sidebar a.active, .sidebar a:hover { background: var(--primary-color); color: white; }
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; }
+        h2 { margin-bottom: 30px; color: var(--primary-color); font-size: 2rem; border-bottom: 3px solid var(--primary-color); padding-bottom: 10px; display: inline-block; }
+        #create-question-form { background: #f8f9ff; padding: 25px; border-radius: 10px; margin-bottom: 40px; box-shadow: 0 5px 20px var(--shadow-light); display: grid; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        label { font-weight: 600; color: var(--text-color); }
+        input, select, textarea { padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; width: 100%; }
+        .hidden { display: none; }
+        .btn-submit { background: var(--primary-color); color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: 600; width: auto; margin-top: 10px; justify-self: start; }
+        .btn-submit:disabled { background-color: #a0aec0; cursor: not-allowed; }
         
-        body {
-            background: linear-gradient(135deg, #f5f7ff, #ffffff);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .header {
-            background: linear-gradient(135deg, #4a6cf7, #667eea);
-            color: white;
-            padding: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-        }
-        
-        .header h1 {
-            font-size: 28px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
-        }
-        
-        .logout-btn {
-            background: white;
-            color: #4a6cf7;
-            border: none;
-            padding: 12px 25px;
-            border-radius: 30px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-        
-        .logout-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(74,108,247,0.3);
-        }
-        
-        .dashboard {
-            display: flex;
-            flex: 1;
-        }
-        
-        .sidebar {
-            width: 250px;
-            background: white;
-            border-right: 1px solid #e9ecef;
-            padding: 30px 20px;
-            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
-        }
-        
-        .sidebar ul {
-            list-style: none;
-        }
-        
-        .sidebar li {
-            margin-bottom: 15px;
-        }
-        
-        .sidebar a {
-            text-decoration: none;
-            color: #495057;
-            font-size: 16px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 15px;
-            border-radius: 10px;
-            transition: all 0.3s;
-        }
-        
-        .sidebar a:hover,
-        .sidebar a.active {
-            background: #4a6cf7;
-            color: white;
-            box-shadow: 0 5px 15px rgba(74,108,247,0.2);
-        }
-        
-        .main-content {
-            flex: 1;
-            padding: 40px;
-            background: white;
-        }
-        
-        h2 {
-            margin-bottom: 30px;
-            color: #4a6cf7;
-            font-size: 32px;
-            position: relative;
-        }
-        
-        h2::after {
-            content: '';
-            position: absolute;
-            bottom: -10px;
-            left: 0;
-            width: 50px;
-            height: 3px;
-            background: #4a6cf7;
-        }
-        
-        .search-bar {
-            margin-bottom: 20px;
-            display: flex;
-            gap: 10px;
-        }
-        
-        .search-bar input {
-            flex: 1;
-            padding: 12px;
-            border: 1px solid #dee2e6;
-            border-radius: 10px;
-        }
-        
-        .search-bar button {
-            background: #4a6cf7;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 10px;
-            cursor: pointer;
-        }
-        
-        table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0 10px;
-            margin-bottom: 30px;
-        }
-        
-        th, td {
-            padding: 15px;
-            text-align: left;
-            background: white;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
-        
-        th {
-            background: #f8f9ff;
-            font-weight: 600;
-            color: #495057;
-        }
-        
-        td {
-            border-top: 1px solid #e9ecef;
-            border-bottom: 1px solid #e9ecef;
-        }
-        
-        td:first-child {
-            border-left: 1px solid #e9ecef;
-            border-radius: 10px 0 0 10px;
-        }
-        
-        td:last-child {
-            border-right: 1px solid #e9ecef;
-            border-radius: 0 10px 10px 0;
-        }
-        
-        .btn {
-            padding: 8px 15px;
-            border: none;
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.3s;
-        }
-        
-        .activate-btn {
-            background: #28a745;
-            color: white;
-        }
-        
-        .deactivate-btn {
-            background: #dc3545;
-            color: white;
-        }
-        
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
-        
-        #create-question-form {
-            background: #f8f9ff;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 40px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
-            display: grid;
-            gap: 15px;
-        }
+        /* Styles for Option Groups with Images */
+        .option-group { display: grid; grid-template-columns: 1fr auto; gap: 15px; align-items: center; border: 1px solid var(--border-color); padding: 15px; border-radius: 8px; background-color: var(--card-background); }
+        .option-inputs { display: flex; flex-direction: column; gap: 10px; }
+        .option-preview { width: 80px; height: 80px; border: 1px dashed #ccc; border-radius: 5px; display: flex; align-items: center; justify-content: center; background-color: #f8f9fa; overflow: hidden; }
+        .option-preview img { max-width: 100%; max-height: 100%; display: none; }
+        .option-preview .placeholder { font-size: 12px; color: #6c757d; text-align: center; }
 
-        #create-question-form input,
-        #create-question-form select,
-        #create-question-form textarea {
-            padding: 12px;
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            font-size: 14px;
-            transition: border-color 0.3s;
-            width: 100%;
-        }
-
-        #create-question-form input:focus,
-        #create-question-form select:focus,
-        #create-question-form textarea:focus {
-            outline: none;
-            border-color: #4a6cf7;
-            box-shadow: 0 0 0 3px rgba(74,108,247,0.1);
-        }
-
-        #create-question-form .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        #create-question-form .form-group label {
-            font-weight: 600;
-            color: #495057;
-        }
-
-        #options-block {
-            display: grid;
-            gap: 15px;
-        }
-
-        #options-block .option-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        #create-question-form button[type="submit"] {
-            background: #4a6cf7;
-            color: white;
-            border: none;
-            padding: 12px 25px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: all 0.3s;
-            width: auto;
-            margin-top: 10px;
-        }
-
-        #create-question-form button[type="submit"]:hover {
-            background: #3955d1;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(74,108,247,0.3);
-        }
-
-        @media (max-width: 768px) {
-            .dashboard {
-                flex-direction: column;
-            }
-            
-            .sidebar {
-                width: 100%;
-                padding: 20px;
-            }
-            
-            .sidebar ul {
-                display: flex;
-                overflow-x: auto;
-                gap: 10px;
-            }
-            
-            .sidebar li {
-                margin-bottom: 0;
-            }
-            
-            .main-content {
-                padding: 20px;
-            }
-        }
-        button, .btn {
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: background 0.3s;
-        }
-
-        button:hover, .btn:hover {
-            background-color: #45a049;
-        }
-
-        button.deactivate-btn {
-            background-color: #f44336;
-        }
-        button.deactivate-btn:hover {
-            background-color: #d32f2f;
-        }
-        #questions-list {
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 1px solid #e9ecef;
-        }
-        .question-card {
-            background: #f8f9ff;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
-        .question-card p {
-            font-weight: 600;
-            color: #4a6cf7;
-            margin-bottom: 10px;
-        }
-        .question-card ol {
-            list-style-type: decimal;
-            padding-left: 20px;
-        }
-        .question-card li {
-            margin-bottom: 5px;
-        }
+        /* Styles for Question Cards */
+        .question-card { background: #f8f9ff; padding: 20px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 2px 10px var(--shadow-light); }
+        .question-card-header { display: flex; justify-content: space-between; align-items: start; }
+        .question-card-actions button { font-size: 12px; padding: 6px 10px; margin-left: 5px; cursor: pointer; border: none; border-radius: 5px; color: white; }
+        .btn-edit { background-color: #ffc107; }
+        .btn-delete { background-color: #dc3545; }
+        .question-card p { font-weight: 600; color: var(--primary-color); margin-bottom: 10px; }
+        .question-card ol { list-style: none; padding-left: 0; }
+        .question-card li { margin-bottom: 5px; display: flex; align-items: center; gap: 10px; color: var(--text-color); font-weight: normal; }
+        .question-card img { height: 40px; width: 40px; border-radius: 4px; object-fit: cover; }
     </style>
 </head>
 <body>
     <header class="header">
-        <h1><i class="fas fa-dashboard"></i> Admin Dashboard</h1>
-        <button class="logout-btn" onclick="window.location.href='logout.php';">
-            <i class="fas fa-sign-out-alt"></i> Logout
-        </button>
+        <h1><i class="fas fa-question-circle"></i> Manage Questions</h1>
+        <button class="logout-btn" onclick="window.location.href='logout.php';"><i class="fas fa-sign-out-alt"></i> Logout</button>
     </header>
     
     <div class="dashboard">
         <nav class="sidebar">
-            <ul>
+               <ul>
                 <li><a href="admin_dashboard.php"><i class="fas fa-users"></i> Manage Users</a></li>
                 <li><a href="events.php" class="active"><i class="fas fa-calendar-alt"></i> Manage Events</a></li>
                 <li><a href="analytics.html"><i class="fas fa-chart-bar"></i> View Analytics</a></li>
-                <li><a href="profile.html"><i class="fas fa-user-edit"></i> Edit Profile</a></li>
+                <li><a href="profile.php" ><i class="fas fa-user-edit"></i> Edit Profile</a></li>
             </ul>
         </nav>
         
         <main class="main-content">
-            <h2>Manage Questions</h2>
-            <form id="create-question-form">
-                <input type="hidden" id="exam-id">
-                <input type="hidden" id="question-id">
+            <h2 id="form-title">Create New Question</h2>
+            <form id="create-question-form" enctype="multipart/form-data">
+                <input type="hidden" id="exam-id" name="exam_id">
+                <input type="hidden" id="question-id" name="question_id">
               
                 <div class="form-group">
-                  <label for="q-type">Question Type:</label>
-                  <select id="q-type" required>
-                    <option value="mcq">MCQ</option>
-                    <option value="truefalse">True/False</option>
-                    <option value="audio">Audio Question</option>
-                    <option value="video">Video Question</option>
-                    <option value="image">Image Question</option>
-                  </select>
-                </div>
-              
-                <div class="form-group">
-                  <label for="question-text">Question:</label>
-                  <textarea id="question-text" required></textarea>
-                </div>
-              
-                <div class="form-group">
-                  <label for="media-url">Media (optional URL or file):</label>
-                  <input type="text" id="media-url" placeholder="https://...">
-                </div>
-              
-                <div id="options-block" class="hidden">
-                  <div class="option-group">
-                    <label for="opt1">Option 1:</label>
-                    <input type="text" id="opt1">
-                  </div>
-                  <div class="option-group">
-                    <label for="opt2">Option 2:</label>
-                    <input type="text" id="opt2">
-                  </div>
-                  <div class="option-group">
-                    <label for="opt3">Option 3:</label>
-                    <input type="text" id="opt3">
-                  </div>
-                  <div class="option-group">
-                    <label for="opt4">Option 4:</label>
-                    <input type="text" id="opt4">
-                  </div>
-                  <div class="form-group">
-                    <label for="correct-option">Correct Option:</label>
-                    <select id="correct-option">
-                      <option value="1">Option 1</option>
-                      <option value="2">Option 2</option>
-                      <option value="3">Option 3</option>
-                      <option value="4">Option 4</option>
+                    <label for="q-type">Question Type:</label>
+                    <select id="q-type" name="q_type" required>
+                        <option value="mcq">MCQ (Text or Image Options)</option>
+                        <option value="truefalse">True/False</option>
+                        <option value="audio">Audio Question</option>
+                        <option value="video">Video Question</option>
+                        <option value="image">Image Question</option>
                     </select>
-                  </div>
                 </div>
+              
+                <div class="form-group">
+                    <label for="question-text">Question Text:</label>
+                    <textarea id="question-text" name="question_text" required rows="3"></textarea>
+                </div>
+
+                <div class="form-group hidden" id="main-media-group">
+                    <label for="media-file">Main Media File (for Audio/Video/Image questions):</label>
+                    <input type="file" id="media-file" name="media_file" accept="image/*, audio/*, video/*">
+                </div>
+                
+                <div id="options-block">
+                    </div>
 
                 <div id="truefalse-block" class="hidden">
                     <div class="form-group">
                         <label for="truefalse-option">Correct Answer:</label>
-                        <select id="truefalse-option">
+                        <select id="truefalse-option" name="correct_option_tf">
                             <option value="1">True</option>
                             <option value="0">False</option>
                         </select>
                     </div>
                 </div>
               
-                <button type="submit">Add Question</button>
+                <button type="submit" id="submit-question-btn" class="btn-submit">Add Question</button>
             </form>
 
             <div id="questions-list">
-                <h3>Added Questions</h3>
-            </div>
+                </div>
         </main>
     </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    // --- ELEMENT SELECTORS ---
+    const form = document.getElementById('create-question-form');
+    const examIdInput = document.getElementById('exam-id');
+    const questionIdInput = document.getElementById('question-id');
     const qTypeSelect = document.getElementById('q-type');
     const optionsBlock = document.getElementById('options-block');
     const truefalseBlock = document.getElementById('truefalse-block');
-    const createQuestionForm = document.getElementById('create-question-form');
-    const examIdInput = document.getElementById('exam-id');
-    const questionIdInput = document.getElementById('question-id');
+    const mainMediaGroup = document.getElementById('main-media-group');
     const questionsListDiv = document.getElementById('questions-list');
-    const addQuestionButton = createQuestionForm.querySelector('button[type="submit"]');
-
-    // This is the key line that fixes the issue.
-    // It listens for changes to the dropdown and updates the form accordingly.
-    qTypeSelect.addEventListener('change', handleQuestionTypeChange);
-
+    const submitButton = document.getElementById('submit-question-btn');
+    const formTitle = document.getElementById('form-title');
+    
+    // --- INITIAL SETUP ---
     const params = new URLSearchParams(location.search);
-    const examId = params.get('exam_id');
-    if (examId) {
-        examIdInput.value = examId;
+    examIdInput.value = params.get('exam_id') || '';
+    if(!examIdInput.value) {
+        alert("No Exam ID provided. Please return to the events page.");
+        return;
     }
 
+    // --- EVENT LISTENERS ---
+    qTypeSelect.addEventListener('change', handleQuestionTypeChange);
+    form.addEventListener('submit', handleFormSubmit);
+
+    // --- UI & FORM LOGIC ---
     function handleQuestionTypeChange() {
-        const optionInputs = document.querySelectorAll('#options-block input');
-        const correctOptionSelect = document.getElementById('correct-option');
+        const type = qTypeSelect.value;
+        const isMcq = ['mcq', 'audio', 'video', 'image'].includes(type);
+        const isMedia = ['audio', 'video', 'image'].includes(type);
         
-        // Always start by hiding both sections
-        optionsBlock.classList.add('hidden');
-        truefalseBlock.classList.add('hidden');
-        
-        // And disable the MCQ options to prevent them from being submitted
-        optionInputs.forEach(input => {
-            input.disabled = true;
-            input.required = false; // Prevents validation errors on hidden fields
-        });
-        if (correctOptionSelect) {
-            correctOptionSelect.disabled = true;
-        }
-
-        const selectedType = qTypeSelect.value;
-        
-        // Show the MCQ options block if the type matches
-        if (['mcq', 'audio', 'video', 'image'].includes(selectedType)) {
-            optionsBlock.classList.remove('hidden');
-            optionInputs.forEach(input => {
-                input.disabled = false;
-                input.required = true; // Make them required again when visible
-            });
-            if (correctOptionSelect) {
-                correctOptionSelect.disabled = false;
-            }
-        // Show the True/False block if that type is selected
-        } else if (selectedType === 'truefalse') {
-            truefalseBlock.classList.remove('hidden');
-        }
+        optionsBlock.classList.toggle('hidden', !isMcq);
+        truefalseBlock.classList.toggle('hidden', type !== 'truefalse');
+        mainMediaGroup.classList.toggle('hidden', !isMedia);
     }
 
-    function loadQuestionForEdit(question) {
-        questionIdInput.value = question.id;
-        qTypeSelect.value = question.q_type;
-        document.getElementById('question-text').value = question.question_text;
-        document.getElementById('media-url').value = question.media_url || '';
-
-        if (['mcq', 'audio', 'video', 'image'].includes(question.q_type)) {
-            document.getElementById('opt1').value = question.options[0]?.option_text || '';
-            document.getElementById('opt2').value = question.options[1]?.option_text || '';
-            document.getElementById('opt3').value = question.options[2]?.option_text || '';
-            document.getElementById('opt4').value = question.options[3]?.option_text || '';
-            document.getElementById('correct-option').value = question.correct_option;
-        } else if (question.q_type === 'truefalse') {
-            document.getElementById('truefalse-option').value = question.correct_option;
+    function generateOptionsHTML() {
+        let html = '<h4>Options</h4>';
+        for (let i = 1; i <= 4; i++) {
+            html += `
+                <div class="option-group">
+                    <div class="option-inputs">
+                        <input type="text" name="options_text[]" class="option-text-input" placeholder="Option ${i} Text" required>
+                        <input type="file" name="options_images[]" class="option-image-input" accept="image/*" data-preview="opt${i}-preview">
+                        <input type="hidden" name="existing_options_images[]" id="existing-opt-img-${i}">
+                    </div>
+                    <div class="option-preview" id="opt${i}-preview">
+                        <span class="placeholder">Image</span><img src="#" alt="Option Preview">
+                    </div>
+                </div>`;
         }
-        addQuestionButton.textContent = 'Update Question';
-        handleQuestionTypeChange(); // Update the form view after loading data
+        html += `<div class="form-group">
+                    <label for="correct-option">Correct Option:</label>
+                    <select id="correct-option" name="correct_option">
+                        <option value="1">Option 1</option><option value="2">Option 2</option><option value="3">Option 3</option><option value="4">Option 4</option>
+                    </select>
+                </div>`;
+        optionsBlock.innerHTML = html;
+        document.querySelectorAll('.option-image-input').forEach(input => input.addEventListener('change', handleImagePreview));
+    }
+
+    function handleImagePreview(event) {
+        const input = event.target;
+        const file = input.files[0];
+        if (file) {
+            const preview = document.getElementById(input.dataset.preview);
+            const img = preview.querySelector('img');
+            const placeholder = preview.querySelector('.placeholder');
+            const reader = new FileReader();
+            reader.onload = e => {
+                img.src = e.target.result;
+                img.style.display = 'block';
+                placeholder.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+    
+    function resetForm() {
+        form.reset();
+        questionIdInput.value = '';
+        submitButton.textContent = 'Add Question';
+        formTitle.textContent = 'Create New Question';
+        document.querySelectorAll('.option-preview img').forEach(img => { img.style.display = 'none'; img.src = '#'; });
+        document.querySelectorAll('.option-preview .placeholder').forEach(p => p.style.display = 'block');
+        handleQuestionTypeChange();
+    }
+
+    // --- DATA HANDLING & API CALLS ---
+    async function handleFormSubmit(e) {
+        e.preventDefault();
+        submitButton.disabled = true;
+        submitButton.textContent = 'Saving...';
+
+        const formData = new FormData(form);
+        const endpoint = formData.get('question_id') ? 'update_question.php' : 'create_question.php';
+
+        try {
+            const res = await fetch(endpoint, { method: 'POST', body: formData });
+            const data = await res.json();
+            
+            if (data.status === 'success') {
+                alert(data.message || "Question saved!");
+                resetForm();
+                loadQuestions();
+            } else {
+                throw new Error(data.message || 'An unknown error occurred.');
+            }
+        } catch (error) {
+            alert(`Error: ${error.message}`);
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = questionIdInput.value ? 'Update Question' : 'Add Question';
+        }
     }
 
     async function loadQuestions() {
-        if (!examIdInput.value) {
-            questionsListDiv.innerHTML = '<p style="text-align:center;">Exam ID is missing. Please navigate from the Events page.</p>';
-            return;
-        }
-
         const res = await fetch(`list_questions.php?exam_id=${examIdInput.value}`);
         const data = await res.json();
-        
-        questionsListDiv.innerHTML = '<h3>Added Questions</h3>';
-        
+        let html = '<h3>Added Questions</h3>';
         if (data.status === 'success' && data.questions.length > 0) {
             data.questions.forEach(q => {
-                const card = document.createElement('div');
-                card.className = 'question-card';
                 let optionsHtml = '';
-                
                 if (['mcq', 'audio', 'video', 'image'].includes(q.q_type) && q.options) {
-                    optionsHtml = `<ol>${q.options.map(opt => `<li>${opt.option_text}</li>`).join('')}</ol>`;
+                    optionsHtml = `<ol>${q.options.map(opt => `<li>${opt.option_image_url ? `<img src="${opt.option_image_url}">` : ''}<span>${opt.option_text}</span>${q.correct_option == opt.option_index ? ' ✔️' : ''}</li>`).join('')}</ol>`;
                 } else if (q.q_type === 'truefalse') {
-                    optionsHtml = `<p>Correct Answer: <strong>${q.correct_option == 1 ? 'True' : 'False'}</strong></p>`;
+                    optionsHtml = `<p><strong>Answer:</strong> ${q.correct_option == 1 ? 'True' : 'False'}</p>`;
                 }
-
-                const editButton = document.createElement('button');
-                editButton.textContent = 'Edit';
-                editButton.onclick = () => loadQuestionForEdit(q);
-
-                card.innerHTML = `<p><strong>Q:</strong> ${q.question_text}</p>
-                                  ${q.media_url ? `<p>Media: <a href="${q.media_url}" target="_blank">View Media</a></p>` : ''}
-                                  ${optionsHtml}`;
-                card.appendChild(editButton);
-                questionsListDiv.appendChild(card);
+                html += `<div class="question-card">
+                            <div class="question-card-header">
+                                <p><strong>Q:</strong> ${q.question_text}</p>
+                                <div class="question-card-actions">
+                                    <button class="btn-edit" data-id="${q.id}">Edit</button>
+                                    <button class="btn-delete" data-id="${q.id}">Delete</button>
+                                </div>
+                            </div>
+                            ${q.media_url ? `<p><a href="${q.media_url}" target="_blank">View Media</a></p>` : ''}
+                            ${optionsHtml}
+                         </div>`;
             });
         } else {
-            questionsListDiv.innerHTML += '<p style="text-align:center;">No questions added yet.</p>';
+            html += '<p>No questions added yet.</p>';
         }
+        questionsListDiv.innerHTML = html;
+        questionsListDiv.querySelectorAll('.btn-edit').forEach(b => b.addEventListener('click', () => loadQuestionForEdit(b.dataset.id)));
+        questionsListDiv.querySelectorAll('.btn-delete').forEach(b => b.addEventListener('click', () => handleDeleteQuestion(b.dataset.id)));
     }
 
-    createQuestionForm.addEventListener('submit', async e => {
-        e.preventDefault();
-        const fd = new FormData();
-        const qType = qTypeSelect.value;
-        const questionId = questionIdInput.value;
+   async function loadQuestionForEdit(id) {
+    const response = await fetch(`get_question_details.php?question_id=${id}`);
+    const data = await response.json();
+    if (data.status === 'success') {
+        const q = data.question;
+        resetForm();
         
-        const questionText = document.getElementById('question-text').value.trim();
-        if (!examIdInput.value || questionText === '') {
-            alert('Error: Please ensure you have entered a question.');
-            return;
-        }
+        formTitle.textContent = 'Edit Question';
+        submitButton.textContent = 'Update Question';
+        questionIdInput.value = q.id;
+        qTypeSelect.value = q.q_type;
+        document.getElementById('question-text').value = q.question_text;
         
-        fd.append('exam_id', examIdInput.value);
-        fd.append('q_type', qType);
-        fd.append('question_text', questionText);
-        fd.append('media_url', document.getElementById('media-url').value.trim());
-        if (questionId) {
-            fd.append('question_id', questionId);
-        }
-
-        if (['mcq', 'audio', 'video', 'image'].includes(qType)) {
-            fd.append('correct_option', document.getElementById('correct-option').value);
-            const opts = [
-                document.getElementById('opt1').value,
-                document.getElementById('opt2').value,
-                document.getElementById('opt3').value,
-                document.getElementById('opt4').value
-            ];
-            opts.forEach((o, i) => fd.append(`options[${i}]`, o.trim()));
-        } else if (qType === 'truefalse') {
-            fd.append('correct_option', document.getElementById('truefalse-option').value);
-        }
-        
-        const endpoint = questionId ? 'update_question.php' : 'create_question.php';
-
-        try {
-            const res = await fetch(endpoint, { method: 'POST', body: fd });
-            const data = await res.json();
-            if(data.status === 'success'){
-                alert("Question saved!");
-                createQuestionForm.reset();
-                questionIdInput.value = '';
-                addQuestionButton.textContent = 'Add Question';
-                handleQuestionTypeChange();
-                loadQuestions();
-            } else {
-                alert("Error: " + (data.message || 'Unknown error'));
-            }
-        } catch (err) {
-            console.error(err);
-            alert('A network or server error occurred. Please check the console for details.');
-        }
-    });
-
-    // Initial setup when the page loads
-    if (qTypeSelect) {
         handleQuestionTypeChange();
-        loadQuestions();
+        
+        if (['mcq', 'audio', 'video', 'image'].includes(q.q_type)) {
+            
+            // --- CHANGE IS HERE ---
+            // Select all option text inputs at once
+            const allOptionTextInputs = document.querySelectorAll('.option-text-input');
+
+            q.options.forEach((opt, i) => {
+                // Use the index 'i' to target the correct input from the list
+                if (allOptionTextInputs[i]) {
+                    allOptionTextInputs[i].value = opt.option_text;
+                }
+
+                // The rest of your image logic remains the same
+                document.getElementById(`existing-opt-img-${i+1}`).value = opt.option_image_url || '';
+                if(opt.option_image_url) {
+                     const previewContainer = document.getElementById(`opt${i+1}-preview`);
+                     previewContainer.querySelector('img').src = opt.option_image_url;
+                     previewContainer.querySelector('img').style.display = 'block';
+                     previewContainer.querySelector('.placeholder').style.display = 'none';
+                }
+            });
+            document.getElementById('correct-option').value = q.correct_option;
+
+        } else if (q.q_type === 'truefalse') {
+            document.getElementById('truefalse-option').value = q.correct_option;
+        }
+
+        window.scrollTo(0, 0); // Scroll to top to see the form
     }
+}
+
+    async function handleDeleteQuestion(id) {
+        if (confirm('Are you sure you want to delete this question?')) {
+            const fd = new FormData();
+            fd.append('question_id', id);
+            const res = await fetch('delete_question.php', { method: 'POST', body: fd });
+            const data = await res.json();
+            alert(data.message);
+            if(data.status === 'success') loadQuestions();
+        }
+    }
+
+    // --- INITIAL PAGE LOAD ---
+    generateOptionsHTML();
+    handleQuestionTypeChange();
+    loadQuestions();
 });
 </script>
 </body>

@@ -1,7 +1,7 @@
 <?php
 session_start();
 if (!isset($_SESSION['admin_id'])) {
-    header("Location: index.html"); // redirect to login page
+    header("Location: index.html");
     exit;
 }
 ?>
@@ -14,6 +14,7 @@ if (!isset($_SESSION['admin_id'])) {
     <title>Admin Dashboard - Manage Exams</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        /* (Your existing CSS here) */
         * {
             margin: 0;
             padding: 0;
@@ -168,6 +169,7 @@ if (!isset($_SESSION['admin_id'])) {
             cursor: pointer;
             font-size: 14px;
             transition: background 0.3s;
+            margin-right: 5px;
         }
 
         button:hover,
@@ -220,10 +222,23 @@ if (!isset($_SESSION['admin_id'])) {
             box-shadow: 0 5px 15px rgba(74, 108, 247, 0.2);
         }
         #create-exam-form .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .edit-btn {
+            background-color: #ffc107;
+            color: #333;
+        }
+        .edit-btn:hover {
+            background-color: #e0a800;
+        }
+        .questions-btn {
+            background-color: #4a6cf7;
+        }
+        .questions-btn:hover {
+            background-color: #3955d1;
+        }
     </style>
 </head>
 <body>
@@ -248,25 +263,25 @@ if (!isset($_SESSION['admin_id'])) {
         <main class="main-content">
             <h2>Manage Exams</h2>
             <form id="create-exam-form">
-  <input type="hidden" id="event-id">
-  <div class="form-group">
-    <label for="exam-title">Exam Title:</label>
-    <input type="text" id="exam-title" required>
-  </div>
-  <div class="form-group">
-    <label for="exam-date">Date:</label>
-    <input type="date" id="exam-date" required>
-  </div>
-  <div class="form-group">
-    <label for="start-time">Start Time:</label>
-    <input type="time" id="start-time" required>
-  </div>
-  <div class="form-group">
-    <label for="end-time">End Time:</label>
-    <input type="time" id="end-time" required>
-  </div>
-  <button type="submit">Add Exam</button>
-</form>
+                <input type="hidden" id="event-id">
+                <input type="hidden" id="exam-to-edit-id"> <div class="form-group">
+                    <label for="exam-title">Exam Title:</label>
+                    <input type="text" id="exam-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="exam-date">Date:</label>
+                    <input type="date" id="exam-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="start-time">Start Time:</label>
+                    <input type="time" id="start-time" required>
+                </div>
+                <div class="form-group">
+                    <label for="end-time">End Time:</label>
+                    <input type="time" id="end-time" required>
+                </div>
+                <button type="submit" id="form-submit-btn">Add Exam</button>
+            </form>
 
             <table>
                 <thead>
@@ -284,21 +299,39 @@ if (!isset($_SESSION['admin_id'])) {
 
 <script>
     const params = new URLSearchParams(location.search);
-    document.getElementById('event-id').value = params.get('event_id');
+    const eventIdInput = document.getElementById('event-id');
+    const examToEditIdInput = document.getElementById('exam-to-edit-id');
+    const formSubmitBtn = document.getElementById('form-submit-btn');
+    
+    // Set initial event ID from URL
+    eventIdInput.value = params.get('event_id');
 
     document.getElementById('create-exam-form').addEventListener('submit', async e => {
         e.preventDefault();
+        
+        const isEditing = examToEditIdInput.value !== '';
+        const endpoint = isEditing ? 'update_exam.php' : 'create_exam.php';
+        
         const fd = new FormData();
+        fd.append('event_id', eventIdInput.value);
         fd.append('title', document.getElementById('exam-title').value);
-        fd.append('event_id', document.getElementById('event-id').value);
         fd.append('exam_date', document.getElementById('exam-date').value);
         fd.append('start_time', document.getElementById('start-time').value);
         fd.append('end_time', document.getElementById('end-time').value);
+
+        if (isEditing) {
+            fd.append('exam_id', examToEditIdInput.value);
+        }
         
-        const res = await fetch('create_exam.php', { method: 'POST', body: fd });
+        const res = await fetch(endpoint, { method: 'POST', body: fd });
         const data = await res.json();
+        
         if (data.status === 'success') {
-            alert('Exam added');
+            alert(isEditing ? 'Exam updated successfully!' : 'Exam added!');
+            // Reset form fields
+            document.getElementById('create-exam-form').reset();
+            examToEditIdInput.value = '';
+            formSubmitBtn.textContent = 'Add Exam';
             loadExams();
         } else {
             alert("Error: " + data.message);
@@ -306,7 +339,7 @@ if (!isset($_SESSION['admin_id'])) {
     });
 
     async function loadExams() {
-        const eventId = document.getElementById('event-id').value;
+        const eventId = eventIdInput.value;
         const res = await fetch('list_exams.php?event_id=' + eventId);
         const data = await res.json();
         const tb = document.querySelector('tbody');
@@ -314,15 +347,50 @@ if (!isset($_SESSION['admin_id'])) {
         if (data.status === 'success') {
             data.exams.forEach(ex => {
                 const tr = document.createElement('tr');
-                tr.innerHTML = `<td>${ex.title}</td><td>${ex.exam_date}</td><td>${ex.start_time.substring(0, 5)} - ${ex.end_time.substring(0, 5)}</td>
-                  <td><button onclick="openQuestions(${ex.id})">Set Questions</button></td>`;
+                tr.innerHTML = `<td>${ex.title}</td>
+                    <td>${ex.exam_date}</td>
+                    <td>${ex.start_time.substring(0, 5)} - ${ex.end_time.substring(0, 5)}</td>
+                    <td>
+                        <button onclick="openQuestions(${ex.id})" class="questions-btn">Set Questions</button>
+                        <button onclick="editExam(${ex.id})" class="edit-btn">Edit</button>
+                    </td>`;
                 tb.appendChild(tr);
             });
         } else {
-             // Handle the case where no exams are returned or an error occurs
-             tb.innerHTML = '<tr><td colspan="4" style="text-align:center;">No exams found for this event.</td></tr>';
+             tb.innerHTML = '<tr><td colspan="4" style="text-align:center;">No exams found.</td></tr>';
         }
     }
+
+    // Function to handle fetching data and populating the form
+    async function editExam(examId) {
+        try {
+            const res = await fetch(`get_exam_data.php?exam_id=${examId}`);
+            const data = await res.json();
+
+            if (data.status === 'success') {
+                const exam = data.exam;
+                
+                // Populate fields
+                document.getElementById('exam-title').value = exam.title;
+                document.getElementById('exam-date').value = exam.exam_date;
+                document.getElementById('start-time').value = exam.start_time;
+                document.getElementById('end-time').value = exam.end_time;
+                
+                // Set hidden ID and change button text
+                examToEditIdInput.value = exam.id;
+                formSubmitBtn.textContent = 'Update Exam';
+
+                // Scroll to the form for better UX
+                document.getElementById('create-exam-form').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                alert("Error loading exam data: " + data.message);
+            }
+        } catch (err) {
+            console.error("Fetch Error:", err);
+            alert("A network error occurred while fetching exam data.");
+        }
+    }
+
 
     function openQuestions(examId) {
         window.location = `questions.php?exam_id=${examId}`;
